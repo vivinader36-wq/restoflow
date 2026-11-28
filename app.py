@@ -1,7 +1,7 @@
 import re
 import unicodedata
 from pathlib import Path
-from flask import Flask, render_template, request, redirect, url_for, session, send_file, jsonify
+from flask import flash, Flask, render_template, request, redirect, url_for, session, send_file, jsonify
 from models import db, Table, Product, ConfiguracionLocal, User, Category, Comanda, ComandaItem, Reserva, MovimientoCaja, Mozo, CierreCaja, ComprobanteArca
 import os
 import sqlite3
