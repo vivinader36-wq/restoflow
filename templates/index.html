@@ -434,5 +434,5 @@ function copiarEnlace(idInput, btn) {
                         </div>
                         <div class="mb-3">
                             <label class="form-label fw-bold">Dirección</label>
-                            <input type="text" name="direccion" class="form-control" value="{{ config.direccion if config and config.direccion else '' }}" required>
+                            <input type="text" name="direccion" class="form-control" value="{{ config.direccion if config else '' }}" required>
                         </div>
