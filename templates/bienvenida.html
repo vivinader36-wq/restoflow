@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ config.nombre_comercio if config and config.nombre_comercio else 'RestoFlow' }} | Bienvenida</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+  <style>
+    body { min-height: 100vh; margin: 0; background: #07090d; color: #f4f7fb; font-family: system-ui, sans-serif; display: flex; flex-direction: column; position: relative; overflow-x: hidden; }
+    .deco-layer { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+    .deco-item { position: absolute; color: rgba(255, 255, 255, 0.085); }
+    .d1 { top: 12%; left: 6%; font-size: 2.3rem; transform: rotate(-16deg); }
+    .d2 { top: 18%; right: 8%; font-size: 2.5rem; transform: rotate(14deg); }
+    .d3 { top: 46%; left: 4%; font-size: 2.1rem; transform: rotate(10deg); }
+    .d4 { top: 50%; right: 5%; font-size: 2.3rem; transform: rotate(-12deg); }
+    .d5 { bottom: 16%; left: 10%; font-size: 2.4rem; transform: rotate(-8deg); }
+    .d6 { bottom: 18%; right: 12%; font-size: 2.2rem; transform: rotate(16deg); }
+    .topbar, main, footer { position: relative; z-index: 1; }
+    .topbar { border-bottom: 1px solid rgba(255,255,255,0.09); background: rgba(7,9,13,0.88); }
+    .logo-nav { height: 36px; width: auto; max-width: 110px; object-fit: contain; border-radius: 6px; }
+    .logo-hero { max-height: 92px; max-width: 170px; object-fit: contain; border-radius: 12px; background: rgba(255,255,255,0.04); padding: 6px; border: 1px solid rgba(255,255,255,0.1); }
+    .hero-card, .modulo-card { background: rgba(16,20,29,0.92); border: 1px solid rgba(255,255,255,0.09); border-radius: 14px; }
+    .hero-card { padding: 2rem; }
+    .modulo-card { padding: 1.25rem; height: 100%; }
+    .texto-suave { color: #9aa6b8; }
+    .btn-acceso { background: var(--color-local, #38bdf8); color: #061018; font-weight: 700; border: none; }
+    footer { border-top: 1px solid rgba(255,255,255,0.09); color: #9aa6b8; }
+    .d7 { top: 6%; left: 26%; font-size: 2rem; transform: rotate(12deg); }
+    .d8 { top: 7%; right: 26%; font-size: 2.2rem; transform: rotate(-14deg); }
+    .d9 { top: 28%; left: 14%; font-size: 1.9rem; transform: rotate(-9deg); }
+    .d10 { top: 30%; right: 15%; font-size: 2rem; transform: rotate(15deg); }
+    .d11 { bottom: 6%; left: 28%; font-size: 2.1rem; transform: rotate(11deg); }
+    .d12 { bottom: 7%; right: 28%; font-size: 2rem; transform: rotate(-15deg); }
+  </style>
+</head>
+<body style="--color-local: {{ config.color_primario if config and config.color_primario else '#38bdf8' }};">
+  <div class="deco-layer" aria-hidden="true">
+    <i class="fa-solid fa-utensils deco-item d1"></i>
+    <i class="fa-solid fa-wine-glass deco-item d2"></i>
+    <i class="fa-solid fa-burger deco-item d3"></i>
+    <i class="fa-solid fa-mug-hot deco-item d4"></i>
+    <i class="fa-solid fa-pizza-slice deco-item d5"></i>
+    <i class="fa-solid fa-martini-glass-citrus deco-item d6"></i><i class="fa-solid fa-ice-cream deco-item d7"></i><i class="fa-solid fa-champagne-glasses deco-item d8"></i><i class="fa-solid fa-bowl-food deco-item d9"></i><i class="fa-solid fa-cake-candles deco-item d10"></i><i class="fa-solid fa-beer-mug-empty deco-item d11"></i><i class="fa-solid fa-pepper-hot deco-item d12"></i>
+  </div>
+  <nav class="navbar topbar py-3"><div class="container d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center gap-2">
+      {% if config and config.logo_filename %}<img src="{{ url_for('static', filename='uploads/productos/' + config.logo_filename) }}" alt="Logo" class="logo-nav" />{% else %}<i class="fa-solid fa-utensils fs-5" style="color:var(--color-local, #38bdf8);"></i>{% endif %}
+      <span class="fw-bold fs-5">{{ config.nombre_comercio if config and config.nombre_comercio else 'RestoFlow' }}</span>
+    </div>
+    <span class="texto-suave small" id="fechaHoyTexto"></span>
+  </div></nav>
+  <main class="container my-auto py-4 py-md-5">
+    <section class="hero-card mb-4">
+      <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+        {% if config and config.logo_filename %}<img src="{{ url_for('static', filename='uploads/productos/' + config.logo_filename) }}" alt="Logo" class="logo-hero" />{% endif %}
+        <div>
+          <p class="text-uppercase small fw-semibold mb-1" style="color:var(--color-local, #38bdf8);letter-spacing:0.08em;">Portada del local</p>
+          <h1 class="display-6 fw-bold mb-1">Bienvenido a {{ config.nombre_comercio if config and config.nombre_comercio else 'RestoFlow' }}</h1>
+          {% if config and config.direccion %}<div class="texto-suave small"><i class="fa-solid fa-location-dot me-1"></i>{{ config.direccion }}</div>{% endif %}
+        </div>
+      </div>
+      <p class="texto-suave mb-4">Gestión de salón, comandas, mozos y caja diaria en un solo lugar.</p>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="/caja" class="btn btn-acceso px-4 py-2">Ir a Caja</a>
+        <a href="/mozos" class="btn btn-outline-light px-4 py-2">Ir a Mozos</a>
+        <a href="/" class="btn btn-outline-secondary text-light px-4 py-2">Ver Salón</a>
+      </div>
+    </section>
+    <section class="row g-3">
+      <div class="col-md-4"><div class="modulo-card"><div class="fw-bold mb-1"><i class="fa-solid fa-chair me-2" style="color:var(--color-local, #38bdf8);"></i>Salón y Mesas</div><p class="texto-suave small mb-0">Control rápido de mesas y atención del turno.</p></div></div>
+      <div class="col-md-4"><div class="modulo-card"><div class="fw-bold mb-1"><i class="fa-solid fa-cash-register me-2" style="color:var(--color-local, #38bdf8);"></i>Caja y Balances</div><p class="texto-suave small mb-0">Entradas, gastos, medios de pago y cierre diario.</p></div></div>
+      <div class="col-md-4"><div class="modulo-card"><div class="fw-bold mb-1"><i class="fa-solid fa-users me-2" style="color:var(--color-local, #38bdf8);"></i>Equipo y Mozos</div><p class="texto-suave small mb-0">Organización del personal del local.</p></div></div>
+    </section>
+  </main>
+  <footer class="py-3 mt-auto"><div class="container d-flex justify-content-between small">
+    <span>{{ config.nombre_comercio if config and config.nombre_comercio else 'RestoFlow' }}</span><span>Portada de bienvenida</span>
+  </div></footer>
+  <script>(function(){const el=document.getElementById("fechaHoyTexto");if(!el)return;const h=new Date();el.textContent="Fecha: "+String(h.getDate()).padStart(2,"0")+"/"+String(h.getMonth()+1).padStart(2,"0")+"/"+h.getFullYear();})();</script>
+</body></html>

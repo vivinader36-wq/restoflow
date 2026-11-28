@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Caja y Balances{% if config and config.nombre_comercio %} - {{ config.nombre_comercio }}{% endif %}</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 20px; background: #0f172a; color: #f8fafc; }
+    .container { max-width: 1150px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+    .topbar h1 { margin: 0; font-size: 1.5rem; }
+    .btn { display: inline-block; padding: 9px 14px; border-radius: 8px; text-decoration: none; font-weight: 600; border: none; cursor: pointer; font-size: 0.92rem; }
+    .btn-back { background: #1e293b; color: #f8fafc; border: 1px solid #334155; }
+    .btn-primary { background: #2563eb; color: #ffffff; width: 100%; padding: 11px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; }
+    .card-label { font-size: 0.85rem; color: #94a3b8; margin-bottom: 6px; }
+    .card-value { font-size: 1.45rem; font-weight: 700; }
+    .pos { color: #22c55e; }
+    .neg { color: #ef4444; }
+    .main-grid { display: grid; grid-template-columns: 340px 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 860px) { .main-grid { grid-template-columns: 1fr; } }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 5px; }
+    input, select { width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid #334155; text-align: left; }
+    th { color: #94a3b8; font-weight: 600; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-transform: capitalize; }
+    .badge-entrada { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+    .badge-gasto { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+    .medio-row { display: flex; justify-content: space-between; font-size: 0.88rem; margin-top: 6px; color: #cbd5e1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <h1>Caja y Balances</h1>
+      <a class="btn btn-back" href="{{ url_for('index') }}">Volver al Salón</a>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-label">Total Entradas</div>
+        <div class="card-value pos">$ {{ "%.2f"|format(total_entradas or 0) }}</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Total Gastos</div>
+        <div class="card-value neg">$ {{ "%.2f"|format(total_gastos or 0) }}</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Balance Neto</div>
+        <div class="card-value {{ 'pos' if (balance_neto or 0) >= 0 else 'neg' }}">
+          $ {{ "%.2f"|format(balance_neto or 0) }}
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      {% for medio, datos in (balance_por_medio or {}).items() %}
+      <div class="card">
+        <div class="card-label">Medio: {{ medio|capitalize }}</div>
+        <div class="card-value {{ 'pos' if (datos.neto or 0) >= 0 else 'neg' }}">
+          $ {{ "%.2f"|format(datos.neto or 0) }}
+        </div>
+        <div class="medio-row">
+          <span>Entradas: $ {{ "%.2f"|format(datos.entradas or 0) }}</span>
+          <span>Gastos: $ {{ "%.2f"|format(datos.gastos or 0) }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="main-grid">
+      <div class="card">
+        <h2 style="margin-top:0; font-size:1.1rem;">Nuevo Movimiento</h2>
+        <form method="POST" action="{{ url_for('gestionar_caja') }}">
+          <div class="field">
+            <label for="tipo">Tipo</label>
+            <select id="tipo" name="tipo" required>
+              <option value="entrada">Entrada (Ingreso)</option>
+              <option value="gasto">Gasto (Egreso)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="medio_pago">Medio de pago</label>
+            <select id="medio_pago" name="medio_pago" required>
+              <option value="efectivo">Efectivo</option>
+              <option value="tarjeta">Tarjeta</option>
+              <option value="transferencia">Transferencia</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="monto">Monto</label>
+            <input id="monto" name="monto" type="number" step="0.01" min="0.01" placeholder="0.00" required>
+          </div>
+          <div class="field">
+            <label for="concepto">Concepto</label>
+            <input id="concepto" name="concepto" type="text" placeholder="Ej: Cobro mesa, compra insumos..." required>
+          </div>
+          <button class="btn btn-primary" type="submit">Registrar Movimiento</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0; font-size:1.1rem;">Movimientos</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Tipo</th>
+                <th>Medio</th>
+                <th>Concepto</th>
+                <th>Monto</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for mov in movimientos %}
+              <tr>
+                <td><span class="badge badge-{{ mov.tipo }}">{{ mov.tipo }}</span></td>
+                <td>{{ mov.medio_pago|capitalize }}</td>
+                <td>{{ mov.concepto }}</td>
+                <td class="{{ 'pos' if mov.tipo == 'entrada' else 'neg' }}">
+                  {{ '+' if mov.tipo == 'entrada' else '-' }}$ {{ "%.2f"|format(mov.monto or 0) }}
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="4" style="color:#94a3b8; text-align:center;">Todavía no hay movimientos registrados.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+
+
+<div class="card bg-dark text-light border-secondary mt-4">
+  <div class="card-body">
+    <h5 class="card-title mb-3">Cierre del Día</h5>
+    <form action="{{ url_for('cerrar_caja_dia') }}" method="POST" class="row g-2 align-items-end mb-4">
+      <div class="col-md-4">
+        <label for="fecha_cierre" class="form-label">Fecha de cierre</label>
+        <input type="text" class="form-control" id="fecha_cierre" name="fecha_cierre" value="" placeholder="dd/mm/aaaa">
+<script>
+(function() {
+  const inputFecha = document.getElementById("fecha_cierre");
+  if (inputFecha && !inputFecha.value.trim()) {
+    const hoy = new Date();
+    const dd = String(hoy.getDate()).padStart(2, "0");
+    const mm = String(hoy.getMonth() + 1).padStart(2, "0");
+    const yyyy = hoy.getFullYear();
+    inputFecha.value = `${dd}/${mm}/${yyyy}`;
+  }
+})();
+</script>
+
+      </div>
+      <div class="col-md-4">
+        <button type="submit" class="btn btn-warning w-100" onclick="return confirm('¿Cerrar la caja del día y dejar los totales actuales en $0.00 para el próximo turno/día?');">
+          Cerrar Caja del Día
+        </button>
+
+<div class="form-check mt-2 mb-2">
+  <input class="form-check-input" type="checkbox" name="abrir_z" value="1" id="abrirZCheck" checked>
+  <label class="form-check-label small" for="abrirZCheck">
+    Generar comprobante Z (ticket / PDF) al cerrar
+  </label>
+</div>
+
+      </div>
+    </form>
+
+    <h6 class="mb-2">Historial de Cierres</h6>
+    <div class="table-responsive">
+      <table class="table table-dark table-sm table-striped align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Entradas</th>
+            <th>Gastos</th>
+            <th>Balance Neto</th>
+            <th>Efectivo</th>
+            <th>Tarjeta</th>
+            <th>Transferencia</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in cierres_caja or [] %}
+          <tr>
+            <td>{{ c.fecha_cierre }}</td>
+            <td>${{ '%.2f'|format(c.total_entradas or 0.0) }}</td>
+            <td>${{ '%.2f'|format(c.total_gastos or 0.0) }}</td>
+            <td><strong>${{ '%.2f'|format(c.balance_neto or 0.0) }}</strong></td>
+            <td>${{ '%.2f'|format(c.total_efectivo or 0.0) }}</td>
+            <td>${{ '%.2f'|format(c.total_tarjeta or 0.0) }}</td>
+            <td>${{ '%.2f'|format(c.total_transferencia or 0.0) }}</td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="7" class="text-center text-muted">Todavía no hay cierres de caja guardados.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

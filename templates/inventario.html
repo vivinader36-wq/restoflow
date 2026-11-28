@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventario Interno - {{ config.nombre_comercio if config else 'RestoFlow' }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: {{ config.color_primario if config and config.color_primario else '#0d6efd' }};
+        }
+        .bg-primary-custom {
+            background-color: var(--primary-color) !important;
+        }
+        .btn-primary-custom {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+        .btn-primary-custom:hover {
+            opacity: 0.92;
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-light">
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary-custom shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="{{ url_for('index') }}">
+                <i class="fa-solid fa-boxes-stacked me-2"></i> {{ config.nombre_comercio if config else 'RestoFlow' }}
+            </a>
+            <div class="d-flex align-items-center text-white">
+                <span class="me-3 d-none d-md-inline"><i class="fa-solid fa-user-shield me-1"></i> {{ current_user.username }} ({{ current_user.rol }})</span>
+                <a href="{{ url_for('gestionar_productos') }}" class="btn btn-outline-light btn-sm me-2">
+                    <i class="fa-solid fa-burger me-1"></i> Carta
+                </a>
+                <a href="{{ url_for('index') }}" class="btn btn-outline-light btn-sm">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Salón
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4 mb-5">
+        <!-- Alerta de Bajo Stock -->
+        {% if alertas_bajo_stock %}
+        <div class="alert alert-danger shadow-sm border-0 d-flex align-items-start" role="alert">
+            <i class="fa-solid fa-triangle-exclamation fs-4 me-3 mt-1"></i>
+            <div>
+                <strong>¡Alerta de Bajo Stock!</strong> Hay {{ alertas_bajo_stock|length }} insumo(s) por debajo o en su límite mínimo:
+                <div class="mt-1">
+                    {% for alerta in alertas_bajo_stock %}
+                        <span class="badge bg-danger me-1 mb-1">
+                            {{ alerta.nombre }}: {{ alerta.stock }} (mín. {{ alerta.stock_minimo }})
+                        </span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-success shadow-sm border-0" role="alert">
+            <i class="fa-solid fa-circle-check me-2"></i> Todo el inventario interno está por encima del mínimo configurado.
+        </div>
+        {% endif %}
+
+        <div class="row">
+            <!-- Formulario de Carga de Insumo Interno -->
+            <div class="col-lg-4 mb-4">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="mb-0 text-secondary"><i class="fa-solid fa-plus-circle me-2"></i> Cargar Inventario Interno</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted small mb-3">
+                            Solo para insumos de <strong>Cocina</strong>, <strong>Barra</strong> y <strong>Limpieza</strong>. Los productos de venta (café con leche, milanesas, etc.) se cargan desde <strong>Carta</strong>.
+                        </p>
+                        <form action="{{ url_for('nuevo_insumo_inventario') }}" method="POST">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Nombre del Insumo</label>
+                                <input type="text" name="nombre" class="form-control" required placeholder="Ej: Harina / Fernet / Lavandina">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Área / Sector</label>
+                                <select name="category_id" class="form-select" required>
+                                    <option value="" selected disabled>Seleccionar...</option>
+                                    {% for cat in categorias %}
+                                    <option value="{{ cat.id }}">{{ cat.nombre }} ({{ cat.estacion_destino }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <label class="form-label fw-bold">Stock Inicial</label>
+                                    <input type="number" name="stock" class="form-control" min="0" value="10" required>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label fw-bold">Alerta Mínimo</label>
+                                    <input type="number" name="stock_minimo" class="form-control" min="0" value="5" required>
+                                </div>
+                            </div>
+                            <input type="hidden" name="precio" value="0">
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary-custom">
+                                    <i class="fa-solid fa-floppy-disk me-1"></i> Guardar en Inventario
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de Stock por Área -->
+            <div class="col-lg-8">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <h5 class="mb-0 text-secondary"><i class="fa-solid fa-clipboard-list me-2"></i> Control de Stock Interno</h5>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <a href="{{ url_for('inventario', area='Todos') }}" class="btn {% if filtro_area == 'Todos' %}btn-dark{% else %}btn-outline-dark{% endif %}">Todos</a>
+                            <a href="{{ url_for('inventario', area='Cocina') }}" class="btn {% if filtro_area == 'Cocina' %}btn-dark{% else %}btn-outline-dark{% endif %}">Cocina</a>
+                            <a href="{{ url_for('inventario', area='Barra') }}" class="btn {% if filtro_area == 'Barra' %}btn-dark{% else %}btn-outline-dark{% endif %}">Barra</a>
+                            <a href="{{ url_for('inventario', area='Limpieza') }}" class="btn {% if filtro_area == 'Limpieza' %}btn-dark{% else %}btn-outline-dark{% endif %}">Limpieza</a>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Insumo</th>
+                                        <th>Área</th>
+                                        <th>Stock Actual</th>
+                                        <th>Mínimo</th>
+                                        <th>Carga Manual</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in items %}
+                                    <tr class="{% if item.bajo_stock %}table-danger{% endif %}">
+                                        <td>
+                                            <div class="fw-bold">{{ item.nombre }}</div>
+                                            <span class="badge bg-secondary">Inventario interno</span>
+                                            {% if item.bajo_stock %}
+                                                <span class="badge bg-danger"><i class="fa-solid fa-bell me-1"></i> Bajo Stock</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {{ item.category.nombre if item.category else '-' }}<br>
+                                            <small class="text-muted">{{ item.category.estacion_destino if item.category else '' }}</small>
+                                        </td>
+                                        <td class="fw-bold fs-6">{{ item.stock }}</td>
+                                        <td>{{ item.stock_minimo }}</td>
+                                        <td style="min-width: 230px;">
+                                            <form action="{{ url_for('actualizar_stock_manual', producto_id=item.id) }}" method="POST" class="d-flex gap-1">
+                                                <input type="hidden" name="filtro_area" value="{{ filtro_area }}">
+                                                <input type="hidden" name="accion" value="set">
+                                                <input type="number" name="stock" class="form-control form-control-sm" style="width: 75px;" min="0" value="{{ item.stock }}" title="Stock actual">
+                                                <input type="number" name="stock_minimo" class="form-control form-control-sm" style="width: 70px;" min="0" value="{{ item.stock_minimo }}" title="Stock mínimo">
+                                                <button type="submit" class="btn btn-sm btn-outline-primary" title="Guardar stock y mínimo">
+                                                    <i class="fa-solid fa-check"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted py-4">No hay insumos en este filtro.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="refresh" content="8">
+    <title>Pantalla {{ estacion }} - {{ config.nombre_comercio if config else 'RestoFlow' }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-dark text-white">
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-black border-bottom border-secondary px-3">
+        <a class="navbar-brand fw-bold" href="{{ url_for('index') }}">
+            <i class="fa-solid {% if estacion == 'Cocina' %}fa-fire-burner text-warning{% else %}fa-martini-glass text-info{% endif %} me-2"></i>
+            Pantalla en Vivo — {{ estacion }}
+        </a>
+        <div class="ms-auto d-flex gap-2">
+            <a href="{{ url_for('pantalla_estacion', estacion='Cocina') }}" class="btn btn-sm {% if estacion == 'Cocina' %}btn-warning text-dark fw-bold{% else %}btn-outline-warning{% endif %}">
+                Cocina
+            </a>
+            <a href="{{ url_for('pantalla_estacion', estacion='Barra') }}" class="btn btn-sm {% if estacion == 'Barra' %}btn-info text-dark fw-bold{% else %}btn-outline-info{% endif %}">
+                Barra
+            </a>
+            <a href="{{ url_for('index') }}" class="btn btn-sm btn-outline-light">
+                <i class="fa-solid fa-arrow-left me-1"></i> Salón
+            </a>
+        </div>
+    </nav>
+
+    <div class="container-fluid py-4 px-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="mb-0">Pedidos activos para {{ estacion }}</h4>
+            <small class="text-secondary"><i class="fa-solid fa-rotate me-1"></i> Actualización automática cada 8s</small>
+        </div>
+
+        {% if tarjetas_comandas %}
+        <div class="row g-3">
+            {% for tarjeta in tarjetas_comandas %}
+            {% set tipo = tarjeta.comanda.tipo_pedido if tarjeta.comanda.tipo_pedido else ('Salón' if tarjeta.comanda.mesa_id or tarjeta.mesa else 'Retiro') %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card bg-secondary bg-opacity-25 text-white h-100 shadow border {% if tipo == 'Delivery' %}border-danger border-2{% elif tipo == 'Retiro' %}border-info border-2{% else %}border-secondary{% endif %}">
+                    <div class="card-header d-flex justify-content-between align-items-center gap-2 bg-dark border-secondary">
+                        <div class="d-flex align-items-center flex-wrap gap-2">
+                            {% if tipo == 'Delivery' %}
+                                <span class="badge bg-danger fs-6">
+                                    <i class="fa-solid fa-motorcycle me-1"></i> Delivery
+                                </span>
+                            {% elif tipo == 'Retiro' %}
+                                <span class="badge bg-info text-dark fs-6">
+                                    <i class="fa-solid fa-store me-1"></i> Retiro
+                                </span>
+                            {% else %}
+                                <span class="fw-bold fs-5">
+                                    <i class="fa-solid fa-chair me-1"></i>
+                                    Mesa {{ tarjeta.mesa.numero if tarjeta.mesa else tarjeta.comanda.mesa_id }}
+                                </span>
+                                <span class="badge bg-secondary">Salón</span>
+                            {% endif %}
+                        </div>
+                        <span class="badge bg-primary">Comanda #{{ tarjeta.comanda.id }}</span>
+                    </div>
+
+                    {% if tipo == 'Delivery' or tarjeta.comanda.cliente_nombre or tarjeta.comanda.direccion_entrega %}
+                    <div class="px-3 py-2 bg-black bg-opacity-50 border-bottom border-secondary small">
+                        {% if tarjeta.comanda.cliente_nombre %}
+                        <div class="mb-1">
+                            <i class="fa-solid fa-user text-light me-1"></i>
+                            <strong>Cliente:</strong> {{ tarjeta.comanda.cliente_nombre }}
+                        </div>
+                        {% endif %}
+                        {% if tipo == 'Delivery' %}
+                        <div class="text-warning fw-bold">
+                            <i class="fa-solid fa-location-dot text-danger me-1"></i>
+                            {{ tarjeta.comanda.direccion_entrega or 'Dirección no especificada' }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    <div class="card-body">
+                        {% for item in tarjeta.productos_estacion %}
+                        {% set estado_actual = item.estado_preparacion or 'Pendiente' %}
+                        <div class="p-3 mb-2 rounded bg-dark border {% if estado_actual == 'En preparación' %}border-warning{% else %}border-secondary{% endif %}">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <span class="badge bg-light text-dark fs-6 me-2">{{ item.cantidad }}x</span>
+                                    <span class="fw-bold fs-5">{{ item.producto_nombre }}</span>
+                                </div>
+                                <span class="badge {% if estado_actual == 'En preparación' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                                    {{ estado_actual }}
+                                </span>
+                            </div>
+
+                            <div class="d-flex gap-2 mt-2">
+                                {% if estado_actual != 'En preparación' %}
+                                <form action="{{ url_for('cambiar_estado_item', item_id=item.id) }}" method="POST" class="flex-fill">
+                                    <input type="hidden" name="estado" value="En preparación">
+                                    <input type="hidden" name="estacion" value="{{ estacion }}">
+                                    <button type="submit" class="btn btn-warning btn-sm w-100 fw-bold">
+                                        <i class="fa-solid fa-clock me-1"></i> Preparando
+                                    </button>
+                                </form>
+                                {% endif %}
+                                <form action="{{ url_for('cambiar_estado_item', item_id=item.id) }}" method="POST" class="flex-fill">
+                                    <input type="hidden" name="estado" value="Listo">
+                                    <input type="hidden" name="estacion" value="{{ estacion }}">
+                                    <button type="submit" class="btn btn-success btn-sm w-100 fw-bold">
+                                        <i class="fa-solid fa-check me-1"></i> Listo
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-secondary">
+            <i class="fa-solid fa-mug-hot fs-1 mb-3"></i>
+            <h5>No hay pedidos pendientes en {{ estacion }} por ahora.</h5>
+        </div>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
