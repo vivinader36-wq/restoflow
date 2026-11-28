@@ -1642,4 +1642,8 @@ if __name__ == '__main__':
     else:
         usar_debug = True
     app.run(debug=usar_debug)
+    
 
+with app.app_context():
+    db.create_all()
+    if not User.query.filter_by(username="admin").first(): u = User(username="admin", rol="Admin"); u.set_password("123456"); db.session.add(u); db.session.commit()
