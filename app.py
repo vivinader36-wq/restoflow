@@ -333,23 +333,25 @@ def configurar():
         return "Acceso restringido para tu rol.", 403
 
     config = ConfiguracionLocal.query.first()
-    if config:
-        config.nombre_comercio = request.form.get('nombre_comercio')
-        config.direccion = request.form.get('direccion')
-        config.whatsapp_contacto = request.form.get('whatsapp_contacto')
-        config.color_primario = request.form.get('color_primario')
-        setattr(config, 'slug', generar_slug_negocio(config.nombre_comercio))
-        archivo_logo = request.files.get('logo_local')
-        if archivo_logo and archivo_logo.filename:
-            from werkzeug.utils import secure_filename
-            import uuid
-            ext = Path(secure_filename(archivo_logo.filename)).suffix.lower()
-            if ext in {'.png', '.jpg', '.jpeg', '.webp', '.gif'}:
-                carpeta_logo = Path(app.config.get('UPLOAD_FOLDER', 'static/uploads'))
-                carpeta_logo.mkdir(parents=True, exist_ok=True)
-                nombre_logo = f"logo_{uuid.uuid4().hex[:10]}{ext}"
-                archivo_logo.save(str(carpeta_logo / nombre_logo))
-                config.logo_filename = nombre_logo
+    if not config:
+        config = ConfiguracionLocal()
+        db.session.add(config)
+    config.nombre_comercio = (request.form.get('nombre_comercio') or '').strip() or None
+    config.direccion = (request.form.get('direccion') or '').strip() or None
+    config.whatsapp_contacto = (request.form.get('whatsapp_contacto') or '').strip() or None
+    config.color_primario = (request.form.get('color_primario') or '').strip() or '#38bdf8'
+    setattr(config, 'slug', generar_slug_negocio(config.nombre_comercio or 'negocio'))
+    archivo_logo = request.files.get('logo_local')
+    if archivo_logo and archivo_logo.filename:
+        from werkzeug.utils import secure_filename
+        import uuid
+        ext = Path(secure_filename(archivo_logo.filename)).suffix.lower()
+        if ext in {'.png', '.jpg', '.jpeg', '.webp', '.gif'}:
+            carpeta_logo = Path(app.config.get('UPLOAD_FOLDER', 'static/uploads'))
+            carpeta_logo.mkdir(parents=True, exist_ok=True)
+            nombre_logo = f"logo_{uuid.uuid4().hex[:10]}{ext}"
+            archivo_logo.save(str(carpeta_logo / nombre_logo))
+            config.logo_filename = nombre_logo
 
     cantidad_mesas_raw = (request.form.get('cantidad_mesas') or '').strip()
     capacidad_raw = (request.form.get('capacidad_mesas') or '').strip()
