@@ -1,87 +1,3 @@
-<div class="d-flex align-items-center justify-content-between rounded p-2 mb-3" style="background-color: #1e2433; border: 1px solid rgba(255,255,255,0.16) !important; color: #f8fafc;">
-  <div>
-    <div class="small fw-semibold" style="color: #ffffff;"><i class="fa-solid fa-key me-1 text-warning"></i> Seguridad de cuenta</div>
-    <div class="small" style="color: #cbd5e1;">Actualizá la contraseña del usuario activo.</div>
-  </div>
-  <a href="{{ url_for('cambiar_password') }}" class="btn btn-sm btn-warning fw-semibold text-light">
-    Cambiar contraseña
-  </a>
-</div>
-
-
-<!-- Cuadraditos de enlaces rápidos: Carta QR y Reservas -->
-<div class="row g-3 mb-4">
-  <div class="col-12 col-lg-6">
-    <div class="card border-0 shadow-sm h-100">
-      <div class="card-body d-flex flex-column justify-content-between gap-2">
-        <div>
-          <div class="fw-bold text-white"><i class="fa-solid fa-qrcode me-1 text-danger"></i> Carta Digital del Negocio</div>
-
-<div class="d-flex align-items-center justify-content-between rounded p-2 mb-3" style="background-color: #1e2433; border: 1px solid rgba(255,255,255,0.16) !important; color: #f8fafc;">
-  <div>
-    <div class="small fw-semibold" style="color: #ffffff;"><i class="fa-solid fa-shield-halved me-1 text-success"></i> Copia de seguridad de datos</div>
-    <div class="small" style="color: #cbd5e1;">Genera un respaldo en carpeta backups y descarga una copia segura.</div>
-  </div>
-  <form method="post" action="{{ url_for('generar_backup_manual') }}" class="m-0">
-    <button type="submit" class="btn btn-sm btn-success fw-semibold">
-      Crear y descargar backup
-    </button>
-  </form>
-</div>
-
-          <div class="small" style="color: #e2e8f0 !important;">Compartí este enlace directo o mostrá el QR para pedidos y salón.</div>
-          <input type="text" id="inputLinkCarta" class="form-control form-control-sm mt-2 bg-light" readonly value="{{ link_carta or url_for('carta_qr', _external=True) }}">
-        </div>
-        <div class="d-flex flex-wrap gap-2">
-          <button type="button" class="btn btn-sm btn-outline-primary" onclick="copiarEnlace('inputLinkCarta', this)">
-            <i class="fa-regular fa-copy me-1"></i> Copiar link
-          </button>
-          <a href="https://wa.me/?text={{ ('¡Mirá nuestra carta digital! ' ~ (link_carta or url_for('carta_qr', _external=True))) | urlencode }}" target="_blank" rel="noopener" class="btn btn-sm btn-success">
-            <i class="fa-brands fa-whatsapp me-1"></i> WhatsApp
-          </a>
-          <a href="{{ link_carta or url_for('carta_qr', _external=True) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">
-            <i class="fa-solid fa-up-right-from-square me-1"></i> Abrir carta
-          </a>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="col-12 col-lg-6">
-    <div class="card border-0 shadow-sm h-100">
-      <div class="card-body d-flex flex-column justify-content-between gap-2">
-        <div>
-          <div class="fw-bold text-white"><i class="fa-solid fa-calendar-check me-1 text-primary"></i> Link de Reservas Online</div>
-          <div class="small" style="color: #e2e8f0 !important;">Enlace directo para que tus clientes reserven mesa desde WhatsApp o redes.</div>
-          <input type="text" id="inputLinkReservasQuick" class="form-control form-control-sm mt-2 bg-light" readonly value="{{ link_reservas or url_for('reservas_web', _external=True) }}">
-        </div>
-        <div class="d-flex flex-wrap gap-2">
-          <button type="button" class="btn btn-sm btn-outline-primary" onclick="copiarEnlace('inputLinkReservasQuick', this)">
-            <i class="fa-regular fa-copy me-1"></i> Copiar link
-          </button>
-          <a href="https://wa.me/?text={{ ('¡Reservá tu mesa online acá! ' ~ (link_reservas or url_for('reservas_web', _external=True))) | urlencode }}" target="_blank" rel="noopener" class="btn btn-sm btn-success">
-            <i class="fa-brands fa-whatsapp me-1"></i> WhatsApp
-          </a>
-          <a href="{{ link_reservas or url_for('reservas_web', _external=True) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">
-            <i class="fa-solid fa-up-right-from-square me-1"></i> Abrir reservas
-          </a>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-<script>
-function copiarEnlace(idInput, btn) {
-  const el = document.getElementById(idInput);
-  if (!el) return;
-  el.select();
-  el.setSelectionRange(0, 99999);
-  navigator.clipboard?.writeText(el.value).catch(() => {});
-  const prev = btn.innerHTML;
-  btn.innerHTML = '<i class="fa-solid fa-check me-1"></i> Copiado';
-  setTimeout(() => { btn.innerHTML = prev; }, 1600);
-}
-</script>
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -150,7 +66,7 @@ function copiarEnlace(idInput, btn) {
         <div class="container-fluid">
             <a href="{{ url_for('mozos') }}" class="btn btn-info btn-sm text-dark fw-semibold"><i class="fa-solid fa-user-tie me-1"></i>Mozos</a>
             <a class="navbar-brand fw-bold" href="{{ url_for('index') }}">
-                <a href="/bienvenida" class="text-decoration-none text-reset"><i class="fa-solid fa-utensils me-2"></i> {{ config.nombre_comercio if config and config.nombre_comercio else 'RestoFlow' }}</a>
+                <span class="text-decoration-none text-reset"><i class="fa-solid fa-utensils me-2"></i> {{ config.nombre_comercio if config and config.nombre_comercio else 'RestoFlow' }}</span>
             </a>
             <div class="d-flex flex-wrap align-items-center text-white gap-2">
                 <span class="me-2"><i class="fa-solid fa-user-shield me-1"></i> {{ current_user.username }} ({{ current_user.rol }})</span>
@@ -193,6 +109,76 @@ function copiarEnlace(idInput, btn) {
     </nav>
 
     <div class="container mt-4">
+        <div class="d-flex align-items-center justify-content-between rounded p-2 mb-3" style="background-color: #1e2433; border: 1px solid rgba(255,255,255,0.16) !important; color: #f8fafc;">
+          <div>
+            <div class="small fw-semibold" style="color: #ffffff;"><i class="fa-solid fa-key me-1 text-warning"></i> Seguridad de cuenta</div>
+            <div class="small" style="color: #cbd5e1;">Actualizá la contraseña del usuario activo.</div>
+          </div>
+          <a href="{{ url_for('cambiar_password') }}" class="btn btn-sm btn-warning fw-semibold text-light">
+            Cambiar contraseña
+          </a>
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-12 col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-body d-flex flex-column justify-content-between gap-2">
+                <div>
+                  <div class="fw-bold text-white"><i class="fa-solid fa-qrcode me-1 text-danger"></i> Carta Digital del Negocio</div>
+
+                  <div class="d-flex align-items-center justify-content-between rounded p-2 my-3" style="background-color: #1e2433; border: 1px solid rgba(255,255,255,0.16) !important; color: #f8fafc;">
+                    <div>
+                      <div class="small fw-semibold" style="color: #ffffff;"><i class="fa-solid fa-shield-halved me-1 text-success"></i> Copia de seguridad de datos</div>
+                      <div class="small" style="color: #cbd5e1;">Genera un respaldo en carpeta backups y descarga una copia segura.</div>
+                    </div>
+                    <form method="post" action="{{ url_for('generar_backup_manual') }}" class="m-0">
+                      <button type="submit" class="btn btn-sm btn-success fw-semibold">
+                        Crear y descargar backup
+                      </button>
+                    </form>
+                  </div>
+
+                  <div class="small" style="color: #e2e8f0 !important;">Compartí este enlace directo o mostrá el QR para pedidos y salón.</div>
+                  <input type="text" id="inputLinkCarta" class="form-control form-control-sm mt-2 bg-light" readonly value="{{ link_carta or url_for('carta_qr', _external=True) }}">
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                  <button type="button" class="btn btn-sm btn-outline-primary" onclick="copiarEnlace('inputLinkCarta', this)">
+                    <i class="fa-regular fa-copy me-1"></i> Copiar link
+                  </button>
+                  <a href="https://wa.me/?text={{ ('¡Mirá nuestra carta digital! ' ~ (link_carta or url_for('carta_qr', _external=True))) | urlencode }}" target="_blank" rel="noopener" class="btn btn-sm btn-success">
+                    <i class="fa-brands fa-whatsapp me-1"></i> WhatsApp
+                  </a>
+                  <a href="{{ link_carta or url_for('carta_qr', _external=True) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">
+                    <i class="fa-solid fa-up-right-from-square me-1"></i> Abrir carta
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-body d-flex flex-column justify-content-between gap-2">
+                <div>
+                  <div class="fw-bold text-white"><i class="fa-solid fa-calendar-check me-1 text-primary"></i> Link de Reservas Online</div>
+                  <div class="small" style="color: #e2e8f0 !important;">Enlace directo para que tus clientes reserven mesa desde WhatsApp o redes.</div>
+                  <input type="text" id="inputLinkReservasQuick" class="form-control form-control-sm mt-2 bg-light" readonly value="{{ link_reservas or url_for('reservas_web', _external=True) }}">
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                  <button type="button" class="btn btn-sm btn-outline-primary" onclick="copiarEnlace('inputLinkReservasQuick', this)">
+                    <i class="fa-regular fa-copy me-1"></i> Copiar link
+                  </button>
+                  <a href="https://wa.me/?text={{ ('¡Reservá tu mesa online acá! ' ~ (link_reservas or url_for('reservas_web', _external=True))) | urlencode }}" target="_blank" rel="noopener" class="btn btn-sm btn-success">
+                    <i class="fa-brands fa-whatsapp me-1"></i> WhatsApp
+                  </a>
+                  <a href="{{ link_reservas or url_for('reservas_web', _external=True) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">
+                    <i class="fa-solid fa-up-right-from-square me-1"></i> Abrir reservas
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         {% set cant_res = cantidad_reservas if cantidad_reservas is defined else 0 %}
         {% set lista_res = reservas_activas if reservas_activas is defined else [] %}
 
@@ -288,151 +274,4 @@ function copiarEnlace(idInput, btn) {
                         <div>
                             <span class="badge bg-dark me-2">#{{ ped.id }}</span>
                             {% if ped.cliente_nombre %}
-                            <strong class="me-2">{{ ped.cliente_nombre }}</strong>
-                            {% endif %}
-                            <span class="text-dark">
-                                <i class="fa-solid fa-location-dot text-danger me-1"></i>
-                                {{ ped.direccion_entrega or 'Sin dirección cargada' }}
-                            </span>
-                        </div>
-                        <div class="d-flex flex-wrap align-items-center gap-2">
-                            <span class="badge {% if ped.estado == 'Listo' %}bg-success{% else %}bg-warning text-dark{% endif %}">
-                                {{ ped.estado }}
-                            </span>
-                            {% if ped.estado != 'Listo' %}
-                            <form action="{{ url_for('actualizar_estado_comanda', comanda_id=ped.id) }}" method="POST" class="d-inline">
-                                <input type="hidden" name="estado" value="Listo">
-                                <button type="submit" class="btn btn-success btn-sm fw-bold">
-                                    <i class="fa-solid fa-check me-1"></i> Marcar Listo
-                                </button>
-                            </form>
-                            {% endif %}
-                            <form action="{{ url_for('actualizar_estado_comanda', comanda_id=ped.id) }}" method="POST" class="d-inline">
-                                <input type="hidden" name="estado" value="Entregado">
-                                <button type="submit" class="btn btn-dark btn-sm fw-bold">
-                                    <i class="fa-solid fa-motorcycle me-1"></i> Entregado
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
-            </div>
-        </div>
-        {% endif %}
-
-        {% set cant_ret = cantidad_retiros if cantidad_retiros is defined else 0 %}
-        {% set lista_ret = retiros_activos if retiros_activos is defined else [] %}
-
-        {% if cant_ret > 0 %}
-        <div class="alert alert-info border-start border-info border-5 shadow-sm mb-4" role="alert">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <div class="d-flex align-items-center gap-2">
-                    <i class="fa-solid fa-store fa-lg text-dark"></i>
-                    <span class="fw-bold text-dark">
-                        Tenés {{ cant_ret }} {{ 'pedido para Retiro activo' if cant_ret == 1 else 'pedidos para Retiro activos' }}
-                    </span>
-                </div>
-                <div class="d-flex flex-wrap gap-2">
-                    <button class="btn btn-dark btn-sm fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#listaRetirosActivos" aria-expanded="false" aria-controls="listaRetirosActivos">
-                        <i class="fa-solid fa-list-ul me-1"></i> Ver retiros / detalle
-                    </button>
-                    <a href="{{ url_for('carta_qr') }}" class="btn btn-outline-dark btn-sm fw-bold">
-                        <i class="fa-solid fa-plus me-1"></i> Nuevo pedido
-                    </a>
-                </div>
-            </div>
-
-            <div class="collapse mt-3" id="listaRetirosActivos">
-                <div class="list-group list-group-flush bg-white rounded border">
-                    {% for ped in lista_ret %}
-                    <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
-                        <div>
-                            <span class="badge bg-dark me-2">#{{ ped.id }}</span>
-                            <strong class="me-2">{{ ped.cliente_nombre or 'Cliente sin nombre' }}</strong>
-                            {% if ped.cliente_telefono %}
-                            <span class="text-muted small"><i class="fa-solid fa-phone me-1"></i>{{ ped.cliente_telefono }}</span>
-                            {% endif %}
-                        </div>
-                        <div class="d-flex flex-wrap align-items-center gap-2">
-                            <span class="badge {% if ped.estado == 'Listo' %}bg-success{% else %}bg-info text-dark{% endif %}">
-                                {{ ped.estado }}
-                            </span>
-                            {% if ped.estado != 'Listo' %}
-                            <form action="{{ url_for('actualizar_estado_comanda', comanda_id=ped.id) }}" method="POST" class="d-inline">
-                                <input type="hidden" name="estado" value="Listo">
-                                <button type="submit" class="btn btn-success btn-sm fw-bold">
-                                    <i class="fa-solid fa-check me-1"></i> Marcar Listo
-                                </button>
-                            </form>
-                            {% endif %}
-                            <form action="{{ url_for('actualizar_estado_comanda', comanda_id=ped.id) }}" method="POST" class="d-inline">
-                                <input type="hidden" name="estado" value="Entregado">
-                                <button type="submit" class="btn btn-dark btn-sm fw-bold">
-                                    <i class="fa-solid fa-box-check me-1"></i> Entregado
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
-            </div>
-        </div>
-        {% endif %}
-
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2><i class="fa-solid fa-chair me-2"></i> Estado del Salón</h2>
-            <span class="text-muted">Haz clic en una mesa para ver detalles o tomar pedidos</span>
-        </div>
-
-        <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
-            {% for mesa in mesas %}
-            <div class="col">
-                <div class="card h-100 shadow-sm border-0 {% if mesa.estado == 'Libre' %}border-start border-success border-5{% elif mesa.estado == 'Ocupada' %}border-start border-warning border-5{% else %}border-start border-danger border-5{% endif %}">
-                    <div class="card-body d-flex flex-column justify-content-between">
-                        <div>
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <h4 class="card-title fw-bold mb-0">Mesa {{ mesa.numero }}</h4>
-                                <span class="badge {% if mesa.estado == 'Libre' %}bg-success{% elif mesa.estado == 'Ocupada' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
-                                    {{ mesa.estado }}
-                                </span>
-                            </div>
-                            <p class="text-muted small"><i class="fa-solid fa-users me-1"></i> Capacidad: {{ mesa.capacidad }} personas</p>
-                        </div>
-
-                        <div class="d-grid gap-2 mt-3">
-                            {% set mozo_actual = mozos_por_mesa.get(mesa.id) if mozos_por_mesa else None %}
-                            {% if mozo_actual %}
-                            <div class="alert alert-info py-1 px-2 mb-1 small text-dark fw-semibold">
-                                <i class="fa-solid fa-user-tie me-1"></i>Mozo: {{ mozo_actual }}
-                            </div>
-                            {% endif %}
-                            <a href="{{ url_for('mesa_detalle', mesa_id=mesa.id) }}" class="btn btn-primary-custom btn-sm">
-                                <i class="fa-solid fa-eye me-1"></i> Ver Mesa / Pedido
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-    </div>
-
-    {% if current_user.rol == 'Admin' %}
-    <div class="modal fade" id="configModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <form action="{{ url_for('configurar') }}" method="POST" enctype="multipart/form-data">
-                    <div class="modal-header">
-                        <h5 class="modal-title"><i class="fa-solid fa-gear me-2"></i> Configuración del Local</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Nombre del Comercio</label>
-                            <input type="text" name="nombre_comercio" class="form-control" value="{{ config.nombre_comercio if config and config.nombre_comercio else 'RestoFlow' }}" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Dirección</label>
-                            <input type="text" name="direccion" class="form-control" value="{{ config.direccion if config else '' }}" required>
-                        </div>
+                            <strong class="
