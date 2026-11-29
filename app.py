@@ -26,8 +26,11 @@ if es_produccion and not os.environ.get('SECRET_KEY'):
     print("AVISO SEGURIDAD: Configurá la variable de entorno SECRET_KEY en producción.")
 
 
-# Configuración de la base de datos SQLite local
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///gastronomico.db'
+# Configuración de base de datos (prioriza DATABASE_URL persistente si existe; usa SQLite local por defecto)
+db_url = (os.environ.get('DATABASE_URL') or '').strip()
+if db_url.startswith('postgres://'):
+    db_url = db_url.replace('postgres://', 'postgresql://', 1)
+app.config['SQLALCHEMY_DATABASE_URI'] = db_url or 'sqlite:///gastronomico.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 UPLOAD_FOLDER = os.path.join('static', 'uploads', 'productos')
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
@@ -55,10 +58,11 @@ def asegurar_columna_logo_data():
 with app.app_context():
     db.create_all()
     asegurar_columna_logo_data()
-    cols_table = [row[1] for row in db.session.execute(db.text("PRAGMA table_info('table')")).fetchall()]
-    if 'capacidad' not in cols_table:
-        db.session.execute(db.text('ALTER TABLE "table" ADD COLUMN capacidad INTEGER NOT NULL DEFAULT 4'))
-        db.session.commit()
+    if db.engine.dialect.name == 'sqlite':
+        cols_table = [row[1] for row in db.session.execute(db.text("PRAGMA table_info('table')")).fetchall()]
+        if 'capacidad' not in cols_table:
+            db.session.execute(db.text('ALTER TABLE "table" ADD COLUMN capacidad INTEGER NOT NULL DEFAULT 4'))
+            db.session.commit()
 
     if Category.query.count() == 0:
         categorias_iniciales = [
