@@ -40,8 +40,6 @@ def allowed_file(filename):
 db.init_app(app)
 
 # Crear automáticamente las tablas y datos iniciales si están vacíos
-with app.app_context():
-    
 def asegurar_columna_logo_data():
     try:
         from sqlalchemy import inspect, text
@@ -54,11 +52,22 @@ def asegurar_columna_logo_data():
     except Exception:
         pass
 
+with app.app_context():
     db.create_all()
     asegurar_columna_logo_data()
     cols_table = [row[1] for row in db.session.execute(db.text("PRAGMA table_info('table')")).fetchall()]
     if 'capacidad' not in cols_table:
         db.session.execute(db.text('ALTER TABLE "table" ADD COLUMN capacidad INTEGER NOT NULL DEFAULT 4'))
+        db.session.commit()
+
+    if Category.query.count() == 0:
+        categorias_iniciales = [
+            Category(nombre='Cocina', estacion_destino='Cocina'),
+            Category(nombre='Barra', estacion_destino='Barra'),
+            Category(nombre='Cafetería', estacion_destino='Cafetería'),
+            Category(nombre='Limpieza y Mantenimiento', estacion_destino='Limpieza'),
+        ]
+        db.session.add_all(categorias_iniciales)
         db.session.commit()
 
     if Category.query.count() == 0:
