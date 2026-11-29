@@ -737,9 +737,17 @@ def pantalla_estacion(estacion):
     if 'user_id' not in session:
         return redirect(url_for('login'))
 
-    estacion_limpia = estacion.capitalize()
-    if estacion_limpia not in ['Cocina', 'Barra', 'Cafeter?a']:
-        estacion_limpia = 'Cocina'
+    import unicodedata
+    est_norm = ''.join(
+        c for c in unicodedata.normalize('NFD', (estacion or '').strip().lower())
+        if unicodedata.category(c) != 'Mn'
+    )
+    mapa_estaciones = {
+        'cocina': 'Cocina',
+        'barra': 'Barra',
+        'cafeteria': 'Cafetería',
+    }
+    estacion_limpia = mapa_estaciones.get(est_norm, 'Cocina')
 
     config = ConfiguracionLocal.query.first()
     current_user = User.query.get(session['user_id'])
