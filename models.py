@@ -11,6 +11,7 @@ class ConfiguracionLocal(db.Model):
     color_primario = db.Column(db.String(20), default='#ff6600')
     color_secundario = db.Column(db.String(20), default='#333333')
     logo_filename = db.Column(db.String(255), nullable=True)
+    logo_data = db.Column(db.Text, nullable=True)
     arca_habilitado = db.Column(db.Boolean, default=False)
     arca_entorno = db.Column(db.String(20), default='homologacion')
     arca_cuit = db.Column(db.String(20), nullable=True)

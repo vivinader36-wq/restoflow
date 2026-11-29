@@ -41,7 +41,21 @@ db.init_app(app)
 
 # Crear automáticamente las tablas y datos iniciales si están vacíos
 with app.app_context():
+    
+def asegurar_columna_logo_data():
+    try:
+        from sqlalchemy import inspect, text
+        insp = inspect(db.engine)
+        if 'configuracion_local' in insp.get_table_names():
+            cols = {c['name'] for c in insp.get_columns('configuracion_local')}
+            if 'logo_data' not in cols:
+                with db.engine.begin() as conn:
+                    conn.execute(text("ALTER TABLE configuracion_local ADD COLUMN logo_data TEXT"))
+    except Exception:
+        pass
+
     db.create_all()
+    asegurar_columna_logo_data()
     cols_table = [row[1] for row in db.session.execute(db.text("PRAGMA table_info('table')")).fetchall()]
     if 'capacidad' not in cols_table:
         db.session.execute(db.text('ALTER TABLE "table" ADD COLUMN capacidad INTEGER NOT NULL DEFAULT 4'))
@@ -349,6 +363,19 @@ def configurar():
         if ext in {'.png', '.jpg', '.jpeg', '.webp', '.gif'}:
             carpeta_logo = Path(app.config.get('UPLOAD_FOLDER', 'static/uploads'))
             carpeta_logo.mkdir(parents=True, exist_ok=True)
+            import base64
+            mime_map = {
+                '.png': 'image/png',
+                '.jpg': 'image/jpeg',
+                '.jpeg': 'image/jpeg',
+                '.webp': 'image/webp',
+                '.gif': 'image/gif',
+            }
+            archivo_logo.stream.seek(0)
+            raw_bytes = archivo_logo.read()
+            if raw_bytes:
+                b64 = base64.b64encode(raw_bytes).decode('ascii')
+                config.logo_data = f"data:{mime_map.get(ext, 'image/png')};base64,{b64}"
             nombre_logo = f"logo_{uuid.uuid4().hex[:10]}{ext}"
             archivo_logo.save(str(carpeta_logo / nombre_logo))
             config.logo_filename = nombre_logo
