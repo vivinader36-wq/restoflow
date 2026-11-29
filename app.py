@@ -51,6 +51,7 @@ with app.app_context():
         categorias_iniciales = [
             Category(nombre='Cocina', estacion_destino='Cocina'),
             Category(nombre='Barra', estacion_destino='Barra'),
+        Category(nombre='Cafeter?a', estacion_destino='Cafeter?a'),
             Category(nombre='Limpieza y Mantenimiento', estacion_destino='Limpieza'),
         ]
         db.session.add_all(categorias_iniciales)
@@ -580,9 +581,15 @@ def cobrar_mesa(mesa_id):
         except ValueError:
             propina_val = 0.0
 
+        mozo_form_raw = (request.form.get('mozo_id') or '').strip()
+        mozo_form_id = int(mozo_form_raw) if mozo_form_raw.isdigit() else None
+        pendientes = Comanda.query.filter_by(mesa_id=mesa_id, estado='Pendiente').all()
+        mozo_mesa_id = mozo_form_id or getattr(comanda, 'mozo_id', None) or next((c.mozo_id for c in pendientes if getattr(c, 'mozo_id', None)), None)
         primera_comanda = True
-        for c_pend in Comanda.query.filter_by(mesa_id=mesa_id, estado='Pendiente').all():
+        for c_pend in pendientes:
             c_pend.estado = 'Cobrada'
+            if mozo_mesa_id and not getattr(c_pend, 'mozo_id', None):
+                c_pend.mozo_id = mozo_mesa_id
             c_pend.propina = propina_val if primera_comanda else 0.0
             primera_comanda = False
             db.session.add(c_pend)
@@ -693,7 +700,7 @@ def pantalla_estacion(estacion):
         return redirect(url_for('login'))
 
     estacion_limpia = estacion.capitalize()
-    if estacion_limpia not in ['Cocina', 'Barra']:
+    if estacion_limpia not in ['Cocina', 'Barra', 'Cafeter?a']:
         estacion_limpia = 'Cocina'
 
     config = ConfiguracionLocal.query.first()
